@@ -4,6 +4,13 @@ on:
   schedule:
     - cron: "17 * * * *"   # every hour at :17 (UTC)
   workflow_dispatch:       # "Run workflow" button for a manual test
+    inputs:
+      hours:
+        description: "Look-back window in hours"
+        default: "3"
+      min_prescore:
+        description: "Minimum prescore to alert"
+        default: "10"
 
 concurrency:
   group: job-alerts
@@ -32,8 +39,8 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
-          ALERT_HOURS: "3"
-          ALERT_MIN_PRESCORE: "10"
+          ALERT_HOURS: ${{ inputs.hours || '3' }}
+          ALERT_MIN_PRESCORE: ${{ inputs.min_prescore || '10' }}
         run: python alert_jobs.py
 
       - name: Save alert memory
